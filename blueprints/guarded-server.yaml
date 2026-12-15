@@ -1,0 +1,34 @@
+spec_version: 2
+description: Demo server. Updates apply automatically.
+
+inputs:
+  agent:
+    type: agent
+  release:
+    type: string
+    default: "v1"
+  pending_replacement:
+    type: string
+    default: "true"
+    allowed-values: ["true", "false"]
+    description: "true = every plan wants to replace the server"
+
+outputs:
+  server_id:
+    value: '{{ .grains.server.outputs.server_id }}'
+
+grains:
+  server:
+    kind: terraform
+    spec:
+      source:
+        store: torque-prod-guardrails
+        path: terraform/server
+      agent:
+        name: '{{ .inputs.agent }}'
+      tf-version: 1.5.7
+      inputs:
+        - release: '{{ .inputs.release }}'
+        - pending_replacement: '{{ .inputs.pending_replacement }}'
+      outputs:
+        - server_id
