@@ -30,5 +30,8 @@ grains:
       inputs:
         - release: '{{ .inputs.release }}'
         - pending_replacement: '{{ .inputs.pending_replacement }}'
+      env-vars:
+        # Needed for drift detection: without it Torque misses the plan summary line.
+        - TF_CLI_ARGS_plan: "-no-color"
       outputs:
         - server_id
