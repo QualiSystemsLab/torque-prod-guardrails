@@ -27,7 +27,9 @@ Setup:
    repository (Administration > Policies > repositories).
 2. Create a policy from `block_resource_deletion`.
 3. Set its data. `allowed_delete_types` lists resource types that may be deleted, for
-   helper resources that are replaced on every run. Use `[]` to allow none.
+   helper resources that are replaced on every run. Do not leave the list empty:
+   Torque treats a policy with an empty value as invalid and does not enforce it. Use
+   `["none"]` to allow none.
 
    ```json
    {"allowed_delete_types": ["null_resource"]}
@@ -36,6 +38,9 @@ Setup:
 
 Scoping to production: a policy applies to the spaces it is assigned to, so keep
 production environments in their own spaces. Spaces without the policy are not affected.
+To choose per environment instead, use `policies/block_resource_deletion_by_tag.rego`.
+It protects only environments whose resources carry a given tag, or specific
+environment ids. See [docs/guide.md](docs/guide.md) for the full walkthrough.
 
 What it does not cover:
 
@@ -91,6 +96,8 @@ All environments were launched with `pending_replacement = true`.
 | Test | Result |
 |---|---|
 | Policy unit tests with OPA 0.47.0 (create, replace, allowed type, no change, destroy) | 5 of 5 as expected |
+| Tag policy with OPA 0.47.0 on plans made by Terraform for AWS resources (prod replace, dev replace, in-place change, tags-only change, tag changing dev to prod, approved id, by environment id, untagged) | 9 of 9 as expected |
+| Tag policy in Torque | Imported, valid and enabled; a launch in `guardrails-prod` passed it. Not run against tagged resources, because the demo module has none |
 | Launch in `guardrails-prod` (plan only creates) | Plan Validation Done, deployed |
 | Update in `guardrails-dev`, plain blueprint | Applied. The server was replaced (new `server_id`) |
 | Same update in `guardrails-prod` | Plan Validation Error, Apply Skipped. `server_id` unchanged |
