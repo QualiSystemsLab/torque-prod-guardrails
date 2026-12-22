@@ -31,12 +31,12 @@ import input as tfplan
 # the change, run the update, then put it back.
 
 deny[reason] {
-    not is_array(object.get(data, "protected_delete_types", null))
+    not has_protected_list
     reason := "The data variable 'protected_delete_types' has to be an array."
 }
 
 deny[reason] {
-    is_array(data.protected_delete_types)
+    has_protected_list
     rc := tfplan.resource_changes[_]
     rc.change.actions[_] == "delete"
     type_is_protected(rc.type)
@@ -57,4 +57,8 @@ describe(actions) = "DELETE" {
 
 contains_create(actions) {
     actions[_] == "create"
+}
+
+has_protected_list {
+    is_array(data.protected_delete_types)
 }
