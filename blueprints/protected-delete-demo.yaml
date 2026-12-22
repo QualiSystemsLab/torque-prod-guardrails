@@ -1,5 +1,5 @@
 spec_version: 2
-description: Test for block_resource_deletion_of_types (set protected_delete_types to ["terraform_data"])
+description: Test for block_resource_deletion_of_types (set protected_delete_types to ["null_resource"])
 inputs:
   sg_description:
     type: string
@@ -16,7 +16,6 @@ grains:
         path: test/protected-delete-demo
       agent:
         name: mgmt-168-249
-      version: 1.5.7
       inputs:
         - description: '{{ .inputs.sg_description }}'
         - rule_version: '{{ .inputs.rule_version }}'
